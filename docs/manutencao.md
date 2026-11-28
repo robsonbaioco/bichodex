@@ -2,7 +2,7 @@
 
 Receitas para as mudanças mais comuns e a lista de pontos frágeis conhecidos.
 
-Antes de terminar qualquer mudança: `npm run build` (faz a checagem de tipos) e um teste em `npm run dev`. O `localStorage` do servidor local pode ter dados de teste; se for mexer neles, exporte um backup antes (aba Minha dex).
+Antes de terminar qualquer mudança: `npm run build` (faz a checagem de tipos), `npm test` (testes do `storage.ts`) e um teste em `npm run dev`. O GitHub Actions roda o build e os testes a cada push e pull request (`.github/workflows/ci.yml`); ele **não publica** o site: o deploy continua manual. O `localStorage` do servidor local pode ter dados de teste; se for mexer neles, exporte um backup antes (aba Minha dex).
 
 ## Publicar (deploy)
 
@@ -11,6 +11,18 @@ npm run deploy
 ```
 
 Gera o `dist/`, cria nele um repositório temporário na branch `gh-pages` e faz `push -f` para `github.com/robsonbaioco/bichodex`. O site fica em <https://robsonbaioco.github.io/bichodex/>. Quem está com o app aberto recebe a versão nova sozinho (ver [aviso de atualização](dados-e-apis.md)).
+
+## Mudar o formato de um dado salvo
+
+Vale para qualquer mudança no que fica no `localStorage` com o prefixo `bichodex:` (campo obrigatório novo, chave renomeada, tipo diferente). Quem já usa o app não pode perder a dex, e backups antigos precisam continuar entrando.
+
+1. Em `src/storage.ts`, some 1 em `VERSAO_DO_FORMATO` e descreva a versão nova no comentário dela.
+2. Escreva a função `migrarV<n>paraV<n+1>`, que recebe os dados da versão anterior (chaves sem o prefixo, valores já decodificados) e devolve os da nova, e acrescente no **fim** de `MIGRACOES`. Nunca altere uma migração que já foi publicada.
+3. Ajuste o validador da chave em `VALIDADORES` (chave nova precisa de validador novo).
+4. Em `src/storage.test.ts`, acrescente um teste da migração com dados no formato anterior.
+5. Atualize a tabela de versões e a de chaves em [Dados e APIs](dados-e-apis.md).
+
+Campo **opcional** novo não precisa de versão nova: basta o validador aceitar a falta dele (como `best` em `progress` e `ended` em `trail`).
 
 ## Data comemorativa nova
 
@@ -93,7 +105,13 @@ Coisas que funcionam hoje, mas quebram fácil ou têm comportamento que surpreen
 **Mapa**
 - Mostra no máximo os 200 registros mais recentes.
 
+**Dados salvos**
+- Abrir uma versão antiga do app (aba que ficou aberta, cache do service worker) sobre dados de uma versão mais nova do formato: a migração não toca em nada, mas o `load` antigo pode mandar para `:corrupt` uma chave que ele não reconhece e seguir com o padrão. Não há trava que impeça o app antigo de gravar.
+- As cópias `bichodex:<chave>:corrupt` não têm tela: só dá para ver e recuperar pelas ferramentas do navegador.
+- Não há detecção de "os dados sumiram" (o navegador apagou o `localStorage`): quem perde os dados cai na tela de boas-vindas, que oferece importar a cópia.
+
 **Infra**
+- O CI (`ci.yml`) só confere build e testes. O deploy segue manual por `npm run deploy` (push forçado de `dist/` para `gh-pages`).
 - Para limpar o cache do `sw.js` de todos, troque o nome `bichodex-v1`.
 - `updates.ts` depende do padrão `assets/index-*.js` no HTML.
 - O cartão de instalação não aparece no Safari/iOS (lá não existe `beforeinstallprompt`).
