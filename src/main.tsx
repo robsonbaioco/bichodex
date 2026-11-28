@@ -1,10 +1,12 @@
-// Ponto de entrada: carrega fontes e CSS, aplica o tema salvo, monta o App com os avisos de instalação e
+// Ponto de entrada: carrega fontes e CSS, migra os dados salvos para o formato atual (storage.ts), aplica
+// o tema salvo, monta o App com os avisos de instalação e
 // de atualização e, em produção, registra o service worker (public/sw.js) para o app abrir offline.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { InstallPrompt } from './components/InstallPrompt'
 import { UpdatePrompt } from './components/UpdatePrompt'
+import { migrarArmazenamento } from './storage'
 import { applyTheme, loadIntensity, loadTheme } from './themes'
 // fontes dos temas (themes.ts), empacotadas no build em vez de vir do Google Fonts
 import '@fontsource/permanent-marker/latin-400.css'
@@ -21,6 +23,9 @@ import './styles.css'
 import './themes.css'
 import './themes-ousados.css'
 import './views.css'
+
+// antes de qualquer leitura: dados de versões antigas do app passam pelas migrações do formato
+migrarArmazenamento()
 
 // antes da primeira pintura, para o app não piscar no tema original
 applyTheme(loadTheme(), loadIntensity())

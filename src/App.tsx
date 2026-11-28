@@ -30,7 +30,7 @@ import { Trail, type TrailState } from './components/Trail'
 import { RARITIES, displayName, formatNumber, localDateTime, normalizeText, type Rarity, type SeenWhere } from './format'
 import { dailyCategory, loadProgress, withOpened, withSighting, withoutSighting } from './missions'
 import type { SpecialDay } from './specialDays'
-import { load, save } from './storage'
+import { load, pedirPersistencia, save } from './storage'
 import {
   applyTextSize,
   applyTheme,
@@ -193,6 +193,11 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [radiusDraft])
   useEffect(() => save('seen', seen), [seen])
+  // com a primeira espécie na dex, pede ao navegador para não apagar os dados do site se faltar espaço
+  const hasSeen = seen.length > 0
+  useEffect(() => {
+    if (hasSeen) void pedirPersistencia()
+  }, [hasSeen])
   useEffect(() => save('zoo', zooIds), [zooIds])
   useEffect(() => save('seenAt', seenAt), [seenAt])
   useEffect(() => applyTheme(theme, intensity), [theme, intensity])

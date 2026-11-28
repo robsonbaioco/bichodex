@@ -19,6 +19,7 @@ O [README do Biodiversigames](../biodiversigames/README.md) continua sendo o gui
 npm install
 npm run dev      # servidor local (antes, copia os jogos para public/jogos/)
 npm run build    # tsc (checagem de tipos) + vite build em dist/
+npm test         # testes automáticos (Vitest), hoje do src/storage.ts
 npm run deploy   # build e publica no GitHub Pages (branch gh-pages)
 ```
 
